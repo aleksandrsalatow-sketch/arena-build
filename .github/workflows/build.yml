@@ -12,9 +12,16 @@ jobs:
       - name: Показать файлы репозитория
         run: ls -la
 
-      - name: Распаковать проект
+      - name: Найти и распаковать проект
         run: |
-          unzip -o arena-apk-project-v2.zip -d project
+          ZIP_FILE=$(ls *.zip 2>/dev/null | head -1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ОШИБКА: в репозитории нет ни одного .zip с проектом"
+            echo "Загрузите zip через Add file -> Upload files"
+            exit 1
+          fi
+          echo "Найден архив: $ZIP_FILE"
+          unzip -o "$ZIP_FILE" -d project
           ls -la project
 
       - name: Установить Java 17
