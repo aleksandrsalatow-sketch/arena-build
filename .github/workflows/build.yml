@@ -15,22 +15,23 @@ jobs:
       - name: Показать файлы
         run: ls -la
 
-      - name: Найти и распаковать проект
+      - name: Найти нужный архив проекта
         run: |
-          ZIP_FILE=$(ls *.zip 2>/dev/null | head -1)
+          ZIP_FILE=""
+          for f in *.zip; do
+            [ -e "$f" ] || continue
+            if unzip -l "$f" | grep -q "ArenaApp/app/arena.keystore"; then
+              ZIP_FILE="$f"
+              echo "Подходящий архив: $f"
+            fi
+          done
           if [ -z "$ZIP_FILE" ]; then
-            echo "ОШИБКА: в репозитории нет ни одного .zip с проектом"
+            echo "ОШИБКА: не найден архив с arena.keystore (нужна новая версия проекта)"
             exit 1
           fi
-          echo "Найден архив: $ZIP_FILE"
           rm -rf project
           unzip -o "$ZIP_FILE" -d project
           PROJ=$(find project -maxdepth 3 -name settings.gradle | head -1 | xargs dirname)
-          if [ -z "$PROJ" ]; then
-            echo "ОШИБКА: settings.gradle не найден в архиве. Содержимое:"
-            find project -maxdepth 4 | head -60
-            exit 1
-          fi
           echo "Проект найден в: $PROJ"
           echo "GRADLE_DIR=$PROJ" >> "$GITHUB_ENV"
 
