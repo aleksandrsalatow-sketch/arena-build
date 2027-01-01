@@ -9,7 +9,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Показать файлы репозитория
+      - name: Скачать файлы репозитория
+        uses: actions/checkout@v4
+
+      - name: Показать файлы
         run: ls -la
 
       - name: Найти и распаковать проект
@@ -17,11 +20,15 @@ jobs:
           ZIP_FILE=$(ls *.zip 2>/dev/null | head -1)
           if [ -z "$ZIP_FILE" ]; then
             echo "ОШИБКА: в репозитории нет ни одного .zip с проектом"
-            echo "Загрузите zip через Add file -> Upload files"
             exit 1
           fi
           echo "Найден архив: $ZIP_FILE"
           unzip -o "$ZIP_FILE" -d project
+          if [ ! -f project/gradlew ]; then
+            for d in project/*/; do
+              mv "$d"* "$d".* project/ 2>/dev/null || true
+            done
+          fi
           ls -la project
 
       - name: Установить Java 17
@@ -45,3 +52,4 @@ jobs:
           name: app-debug-apk
           path: project/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
